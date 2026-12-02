@@ -1,27 +1,27 @@
 const r = require("raylib");
 const g = require("./geometry");
 
-const calculateOrigin = function (screen, offset) {
+const calculateOrigin = (screen, offset) => {
     return {
         x: (screen.width - offset) / 2,
         y: (screen.height + offset) / 2,
     };
 };
 
-const calculateCurveSide = function (config) {
+const calculateCurveSide = (config) => {
     const { order, length } = config;
 
     return length / 2 ** (order - 1);
 };
 
-function setup() {
+const setup = () => {
     const world = {
         screen: {
             width: 900,
             height: 900,
         },
         config: {
-            order: 5,
+            order: 2,
             length: 400,
         },
         origin: {},
@@ -45,31 +45,33 @@ function setup() {
     r.SetTargetFPS(60);
 
     return world;
-}
+};
 
-function isRunning() {
+const isRunning = () => {
     return !r.WindowShouldClose();
-}
+};
 
-const rotateAnglesRight = function (angles) {
+const rotateAnglesRight = (angles) => {
     const rotatedAngles = [];
 
-    for (const angle of angles) {
+    angles.forEach((angle) => {
         rotatedAngles.push(g.normalizeAngle(angle - 90));
-    }
+    });
+
     return rotatedAngles;
 };
 
-const rotateAnglesLeft = function (angles) {
+const rotateAnglesLeft = (angles) => {
     const rotatedAngles = [];
 
-    for (const angle of angles) {
+    angles.forEach((angle) => {
         rotatedAngles.push(g.normalizeAngle(angle + 90));
-    }
+    });
+
     return rotatedAngles;
 };
 
-const generateTurnArray = function (config) {
+const generateTurnArray = (config) => {
     const { order } = config;
     let turnAngles = [270, 0, 90];
 
@@ -91,7 +93,7 @@ const generateTurnArray = function (config) {
     return turnAngles;
 };
 
-function detectZoom(world) {
+const detectZoom = (world) => {
     const { zoom } = world;
     const wheel = r.GetMouseWheelMove();
     if (wheel === 0) return;
@@ -117,15 +119,16 @@ function detectZoom(world) {
     };
 
     zoom.scale = newScale;
-}
+};
 
-function drawHilbertCurve({ config, zoom, origin }) {
+const drawHilbertCurve = ({ config, zoom, origin }) => {
     const { turnAngles, length } = config;
     const { scale } = zoom;
     const segmentLength = length * scale;
 
     let start = origin;
-    for (let angle of turnAngles) {
+
+    turnAngles.forEach((angle) => {
         const end = {
             x: start.x + segmentLength * Math.cos(g.toRadians(angle)),
             y: start.y + segmentLength * Math.sin(g.toRadians(angle)),
@@ -133,10 +136,10 @@ function drawHilbertCurve({ config, zoom, origin }) {
 
         r.DrawLineEx(start, end, 3, r.WHITE);
         start = end;
-    }
-}
+    });
+};
 
-function draw(world) {
+const draw = (world) => {
     r.BeginDrawing();
     r.ClearBackground(r.BLACK);
 
@@ -144,13 +147,13 @@ function draw(world) {
     detectZoom(world);
 
     r.EndDrawing();
-}
+};
 
-function update(world) {}
+const update = (world) => {};
 
-function tearDown() {
+const tearDown = () => {
     r.CloseWindow();
-}
+};
 
 module.exports = {
     setup,
